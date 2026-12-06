@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthcare & Outbreak Tracker | FSD1 + EDA + DBMS</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">🏥 Healthcare & Outbreak Tracker</div>
+    <nav>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#tracker">Outbreak Table</a>
+      <a href="#report-form">Add Report</a>
+      <a href="#analytics">EDA & DBMS</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- PAGE / SECTION 1: KPI DASHBOARD -->
+    <section id="dashboard" class="section">
+      <h1>National Epidemiological Surveillance Dashboard</h1>
+      <p class="subtitle">Integrated FSD1 Portal powered by the 19-record EDA &amp; MySQL 3NF Dataset</p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span>Total Confirmed Cases</span>
+          <h2 id="kpi-cases">0</h2>
+        </div>
+        <div class="kpi-card">
+          <span>Total Hospitalized</span>
+          <h2 id="kpi-hosp">0</h2>
+        </div>
+        <div class="kpi-card">
+          <span>Total Deaths</span>
+          <h2 id="kpi-deaths">0</h2>
+        </div>
+        <div class="kpi-card alert">
+          <span>Critical Outbreaks (R ≥ 2.0)</span>
+          <h2 id="kpi-critical">0</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE / SECTION 2: LIVE FILTERABLE OUTBREAK TABLE -->
+    <section id="tracker" class="section">
+      <div class="section-header">
+        <h2>Hospital Outbreak Surveillance Records</h2>
+        <div class="filters">
+          <select id="filter-state">
+            <option value="ALL">All States</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="West Bengal">West Bengal</option>
+          </select>
+          <select id="filter-disease">
+            <option value="ALL">All Diseases</option>
+            <option value="Dengue">Dengue</option>
+            <option value="COVID-19">COVID-19</option>
+            <option value="Influenza">Influenza</option>
+            <option value="Malaria">Malaria</option>
+            <option value="Cholera">Cholera</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Date</th>
+              <th>State</th>
+              <th>City &amp; Hospital</th>
+              <th>Disease</th>
+              <th>Cases / Tests</th>
+              <th>Hospitalized</th>
+              <th>Deaths</th>
+              <th>R-Value</th>
+              <th>Alert</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PAGE / SECTION 3: ADD NEW REPORT (WITH DBMS CHECK VALIDATION) -->
+    <section id="report-form" class="section">
+      <h2>Submit New Hospital Outbreak Report</h2>
+      <p class="subtitle">Enforces DBMS domain constraints (Tests ≥ Cases and Deaths ≤ Cases)</p>
+      <form id="outbreak-form" class="form-grid">
+        <input type="text" id="inp-id" placeholder="Report ID (e.g. R20)" required />
+        <input type="date" id="inp-date" required />
+        <select id="inp-state" required>
+          <option value="Maharashtra">Maharashtra</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Karnataka">Karnataka</option>
+          <option value="Tamil Nadu">Tamil Nadu</option>
+          <option value="Uttar Pradesh">Uttar Pradesh</option>
+          <option value="West Bengal">West Bengal</option>
+        </select>
+        <input type="text" id="inp-city" placeholder="City (e.g. Solapur)" required />
+        <input type="text" id="inp-hosp" placeholder="Hospital Name" required />
+        <select id="inp-disease" required>
+          <option value="Dengue">Dengue</option>
+          <option value="COVID-19">COVID-19</option>
+          <option value="Influenza">Influenza</option>
+          <option value="Malaria">Malaria</option>
+          <option value="Cholera">Cholera</option>
+        </select>
+        <input type="number" id="inp-cases" placeholder="Confirmed Cases" min="0" required />
+        <input type="number" id="inp-tests" placeholder="Tests Conducted" min="1" required />
+        <input type="number" id="inp-hosp-count" placeholder="Hospitalized" min="0" required />
+        <input type="number" id="inp-deaths" placeholder="Deaths" min="0" required />
+        <input type="number" step="0.1" id="inp-r" placeholder="R-Value (e.g. 1.9)" min="0" required />
+        <button type="submit">Add Surveillance Record</button>
+      </form>
+      <p id="form-msg" class="form-msg"></p>
+    </section>
+
+    <!-- PAGE / SECTION 4: INTERACTIVE EDA CHARTS & DBMS SCHEMA -->
+    <section id="analytics" class="section">
+      <h2>EDA Visual Analytics &amp; 3NF Database Architecture</h2>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>Confirmed Cases by Pathogen</h3>
+          <canvas id="diseaseChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>Confirmed Cases by State</h3>
+          <canvas id="stateChart"></canvas>
+        </div>
+      </div>
+      <div class="dbms-box">
+        <h3>Normalized MySQL Schema (3NF / BCNF)</h3>
+        <p><strong>1. Cities</strong>(<u>city_id</u>, city_name, state_name) &nbsp;|&nbsp;
+           <strong>2. Hospitals</strong>(<u>hospital_id</u>, hospital_name, city_id FK, total_beds) &nbsp;|&nbsp;
+           <strong>3. Diseases</strong>(<u>disease_id</u>, disease_name, category) &nbsp;|&nbsp;
+           <strong>4. Outbreak_Reports</strong>(<u>report_id</u>, report_date, hospital_id FK, disease_id FK, cases, tests, hospitalized, deaths, r_value)</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Healthcare &amp; Outbreak Tracker • Integrated FSD1, EDA &amp; DBMS Course Project</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
